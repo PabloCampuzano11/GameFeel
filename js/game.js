@@ -24,14 +24,14 @@ function update(dt) {
     attackTimer += dt;
     damageTimer += dt;
 
-    // Ataque automático cada 5 segundos
-    if (attackTimer >= 5) {
+    // Ataque automático cada 3 segundos
+    if (attackTimer >= 3) {
         player.startAttackAnimation();
         attackTimer = 0;
     }
 
-    // Daño automático cada 10 segundos
-    if (damageTimer >= 10) {
+    // Daño automático cada 6 segundos
+    if (damageTimer >= 6) {
         player.takeDamage(10);
         damageTimer = 0;
     }
