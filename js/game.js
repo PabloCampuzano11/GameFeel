@@ -1,4 +1,7 @@
 import { Character } from './character.js';
+import { SoundFX } from './SoundFX.js';
+import { FeedbackManager } from './FeedbackManager.js';
+import { BattleEngine } from './BattleEngine.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -14,37 +17,78 @@ const player = new Character({
     isPlayer: true
 });
 
+const soundFX = new SoundFX();
+const feedback = new FeedbackManager(ctx, canvas);
+const battle = new BattleEngine();
+
 let lastTime = 0;
 let attackTimer = 0;
-let damageTimer = 0;
+
+// Activar audio mediante interacción del usuario
+let audioReady = false;
+
+function unlockAudio() {
+    if (!audioReady) {
+        soundFX.init();
+        audioReady = true;
+    }
+}
+
+window.addEventListener('keydown', unlockAudio);
+canvas.addEventListener('pointerdown', unlockAudio);
 
 function update(dt) {
     player.update(dt);
+    feedback.update(dt);
 
-    attackTimer += dt;
-    damageTimer += dt;
+    const previousState = battle.state;
 
-    // Ataque automático cada 3 segundos
-    if (attackTimer >= 3) {
-        player.startAttackAnimation();
-        attackTimer = 0;
+    battle.update(dt);
+
+    // Comienza el ataque
+    if (battle.state === 'PLAYER_TURN') {
+        attackTimer += dt;
+
+        if (attackTimer >= 3) {
+            battle.attack();
+            player.startAttackAnimation();
+
+            if (audioReady) soundFX.playAttack();
+
+            attackTimer = 0;
+        }
     }
 
-    // Daño automático cada 6 segundos
-    if (damageTimer >= 6) {
+    // Respuesta del enemigo
+    if (
+        previousState !== 'ENEMY_TURN' &&
+        battle.state === 'ENEMY_TURN'
+    ) {
         player.takeDamage(10);
-        damageTimer = 0;
+
+        if (audioReady) soundFX.playHit();
+
+        feedback.startScreenShake(12, 0.25);
+        feedback.startScreenFlash('255, 255, 255', 0.08);
     }
 }
 
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    ctx.save();
+
+    feedback.applyCameraShake();
+
     // Suelo
     ctx.fillStyle = '#3a3a3a';
     ctx.fillRect(0, 500, 800, 100);
 
     player.draw(ctx);
+
+    ctx.restore();
+
+    feedback.drawScreenFlash();
 }
 
 function gameLoop(timestamp) {
@@ -61,4 +105,3 @@ function gameLoop(timestamp) {
 }
 
 requestAnimationFrame(gameLoop);
-
