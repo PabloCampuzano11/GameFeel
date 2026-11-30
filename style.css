@@ -1,21 +1,39 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
 body {
-    background: #1c263d;
-    display: flex;
-    justify-content: center;
-    padding: 20px;
-    align-items: center;
-    min-height: 100vh;
+    margin: 0;
+    background: #151515;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
 }
 
-canvas {
-    background: #303047;
-    border: 6px solid #adadad;
-    max-width: 50%;
-    min-width: 50%;
+#gameCanvas {
+    display: block;
+    margin: 20px auto 0;
+    max-width: 100%;
+    background: #222;
+}
+
+#battleControls {
+    margin: 15px auto;
+}
+
+#turnLabel {
+    font-size: 24px;
+    color: #ffd166;
+}
+
+#attackButton {
+    padding: 12px 35px;
+    font-size: 20px;
+    font-weight: bold;
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#attackButton:disabled {
+    background: #555;
+    cursor: not-allowed;
 }
